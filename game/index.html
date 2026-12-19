@@ -5,9 +5,9 @@
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}addEventListener('resize',rs);rs();
 const K={};addEventListener('keydown',e=>{K[e.key.toLowerCase()]=1;if(e.key==' ')K.space=1;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0;if(e.key==' ')K.space=0});
-let mx=.5,my=.5;addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
+let mx=.5,my=.5,mouseOn=0;addEventListener('mousemove',e=>mouseOn=1);addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
 const P={x:0,y:0,alt:420,hdg:0,pitch:0,roll:0,spd:145,thr:.62,fuel:100,hull:100,score:0,ring:0,view:0,time:0,msg:'Fly through the golden rings over Lantern Bay',done:0};
-const rings=[];for(let i=0;i<12;i++)rings.push({x:Math.sin(i*1.7)*900,y:-1800-i*1500,alt:380+((i*137)%520),r:170});
+const rings=[];for(let i=0;i<12;i++)rings.push({x:Math.sin(i*1.7)*900,y:-1200-i*1500,alt:380+((i*137)%520),r:170});
 const towns=[];for(let i=0;i<90;i++)towns.push({x:((Math.sin(i*12.9898)*43758.5453)%1)*5200-2600,y:-i*260-400,s:20+(i%5)*9});
 function proj(wx,wy,walt){let dx=wx-P.x,dy=wy-P.y;let c=Math.cos(-P.hdg),s=Math.sin(-P.hdg);let rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry>-80)return null;let d=-ry;let f=H*1.15;return{x:W/2+rx/d*f,y:H*.58-(walt-P.alt)/d*f+P.pitch*H*.35,s:f/d,d}}
 function poly(p,col){x.fillStyle=col;x.beginPath();p.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.closePath();x.fill()}
@@ -17,14 +17,14 @@ function draw(){
  x.fillStyle='#7fa3b8';x.beginPath();x.moveTo(0,H*.58);for(let i=0;i<=12;i++)x.lineTo(W*i/12,H*.58-((i*73)%120+40)/900*H);x.lineTo(W,H*.58);x.fill();
  x.fillStyle='#5d8a72';x.beginPath();x.moveTo(0,H*.60);for(let i=0;i<=12;i++)x.lineTo(W*i/12,H*.60-((i*47)%70+15)/900*H);x.lineTo(W,H*.60);x.fill();
  for(let i=24;i>0;i--){let y1=i*400,y2=y1+400;let a=proj(-4200,P.y-y1,0),b=proj(4200,P.y-y1,0),c2=proj(4200,P.y-y2,0),d=proj(-4200,P.y-y2,0);if(a&&b&&c2&&d)poly([a,b,c2,d],i%3?'#3f9a6a':'#57b06f')}
- let s1=proj(-4200,P.y-300,0),s2=proj(-1500,P.y-300,0),s3=proj(-1500,P.y-10000,0),s4=proj(-4200,P.y-10000,0);if(s1&&s2&&s3&&s4)poly([s1,s2,s3,s4],'#2b8fc7');
+ let s1=proj(-4200,P.y-300,0),s2=proj(-2600,P.y-300,0),s3=proj(-2600,P.y-10000,0),s4=proj(-4200,P.y-10000,0);if(s1&&s2&&s3&&s4)poly([s1,s2,s3,s4],'#2b8fc7');
  towns.forEach(t=>{let q=proj(t.x,t.y,0);if(q&&q.d<9000){x.fillStyle='#f2e3c2';let w=t.s*q.s*.02;x.fillRect(q.x-w/2,q.y-w*.7,w,w*.7);x.fillStyle='#b8543f';x.beginPath();x.moveTo(q.x-w*.6,q.y-w*.7);x.lineTo(q.x,q.y-w*1.05);x.lineTo(q.x+w*.6,q.y-w*.7);x.fill()}});
  let r=[proj(-90,-900,0),proj(90,-900,0),proj(90,-2600,0),proj(-90,-2600,0)];if(r.every(Boolean)){poly(r,'#3a3f47');x.strokeStyle='#fff';x.lineWidth=Math.max(2,H*.004);x.setLineDash([H*.03,H*.03]);x.beginPath();let a=proj(0,-950,0),b=proj(0,-2550,0);x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.setLineDash([])}
  rings.forEach((r,i)=>{let q=proj(r.x,r.y,r.alt);if(!q)return;let rad=r.r*q.s*.02;x.strokeStyle=i==P.ring?'#ffd23f':'rgba(255,210,63,.45)';x.lineWidth=Math.max(3,H*.012);x.beginPath();x.arc(q.x,q.y,Math.max(8,rad),0,7);x.stroke();x.fillStyle='#fff';x.font='bold '+Math.max(12,H*.025)+'px Arial';x.textAlign='center';x.fillText(i+1,q.x,q.y+8)});
  x.fillStyle='rgba(255,255,255,.88)';for(let i=0;i<14;i++){let cx=((i*331-P.time*18)%(W+300))-150,cy=H*(.08+(i%5)*.07);x.beginPath();x.ellipse(cx,cy,H*.09,H*.028,0,0,7);x.ellipse(cx+H*.05,cy-H*.015,H*.06,H*.024,0,0,7);x.fill()}
  if(P.view==0)aircraft();else cockpit();hud();
 }
-function aircraft(){x.save();x.translate(W/2,H*.72);x.rotate(P.roll*.55);let s=H/900;
+function aircraft(){x.save();x.translate(W/2,H*.70);x.scale(.82,.82);x.rotate(P.roll*.55);let s=H/900;
  x.fillStyle='#e8eef4';x.beginPath();x.moveTo(-330*s,55*s);x.lineTo(-70*s,-5*s);x.lineTo(70*s,-5*s);x.lineTo(330*s,55*s);x.lineTo(300*s,85*s);x.lineTo(60*s,35*s);x.lineTo(-60*s,35*s);x.lineTo(-300*s,85*s);x.fill();
  x.fillStyle='#d64541';x.fillRect(-330*s,48*s,70*s,16*s);x.fillRect(260*s,48*s,70*s,16*s);
  let g=x.createLinearGradient(-60*s,0,60*s,0);g.addColorStop(0,'#cfd9e2');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'#b9c7d4');x.fillStyle=g;x.beginPath();x.ellipse(0,0,58*s,150*s,0,0,7);x.fill();
@@ -52,8 +52,8 @@ function step(now){let dt=Math.min(.05,(now-last)/1000);last=now;P.time+=dt;
  if(K.r)Object.assign(P,{x:0,y:0,alt:420,hdg:0,pitch:0,roll:0,spd:145,thr:.62,fuel:100,hull:100,score:0,ring:0,done:0,msg:'Fly through the golden rings over Lantern Bay'});
  if(K.c&&!cKey){P.view=1-P.view;cKey=1}if(!K.c)cKey=0;
  if(K.w)P.thr=Math.min(1,P.thr+dt*.5);if(K.s)P.thr=Math.max(0,P.thr-dt*.5);
- let turn=(K.arrowleft||K.a?-1:0)+(K.arrowright||K.d?1:0)+(mx-.5)*1.4;
- let climb=(K.arrowup?-1:0)+(K.arrowdown?1:0)+(my-.5)*1.2;
+ let turn=(K.arrowleft||K.a?-1:0)+(K.arrowright||K.d?1:0)+(mouseOn?(mx-.5)*1.4:0);
+ let climb=(K.arrowup?-1:0)+(K.arrowdown?1:0)+(mouseOn?(my-.5)*1.2:0);
  P.roll+=((turn*.75)-P.roll)*dt*4;P.hdg+=P.roll*dt*.55;P.pitch+=((-climb*.35)-P.pitch)*dt*3;
  P.spd+=((70+P.thr*150-P.pitch*45)-P.spd)*dt*.8;P.alt=Math.max(25,Math.min(1600,P.alt+P.pitch*P.spd*dt*1.6));
  let v=P.spd*dt*2.2;P.x+=Math.sin(P.hdg)*v;P.y-=Math.cos(P.hdg)*v;
